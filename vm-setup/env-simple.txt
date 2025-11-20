@@ -1,0 +1,14 @@
+# Simplified Environment Configuration
+# Copy this to .env
+
+# Database (Neon PostgreSQL)
+DATABASE_URL=postgres://USER:PASSWORD@ep-XXXX.neon.tech/neondb?sslmode=require
+
+# API Security
+DEPLOYER_API_TOKEN=your-secure-admin-token-here
+JWT_SECRET=your-jwt-secret-here
+
+# Server
+PORT=4000
+NODE_ENV=production
+

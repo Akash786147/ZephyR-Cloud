@@ -1,0 +1,35 @@
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Docker volumes and data
+letsencrypt/
+volumes/
+*.tar.gz
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node modules (for deployer)
+deployer/node_modules/
+deployer/package-lock.json
+
+# Backups
+*.backup
+*.bak
+
+
+

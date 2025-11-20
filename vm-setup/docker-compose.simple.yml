@@ -1,0 +1,29 @@
+# Simplified Docker Compose - No Traefik, No Domains
+# Just the Deployer API running directly
+
+version: "3.8"
+
+services:
+  deployer:
+    build:
+      context: ./deployer
+      dockerfile: Dockerfile
+    container_name: deployer-api
+    environment:
+      - PORT=4000
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - DEPLOYER_API_TOKEN=${DEPLOYER_API_TOKEN}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "4000:4000"
+    networks:
+      - zephyr-network
+    restart: unless-stopped
+
+networks:
+  zephyr-network:
+    driver: bridge
+

@@ -1,0 +1,71 @@
+# Production Docker Compose Configuration for Zephyr Platform
+# Deploy to /opt/zephyr/docker-compose.yml on the VM
+
+version: "3.8"
+
+services:
+  # Traefik - Reverse proxy and SSL/TLS termination
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.httpchallenge=true
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --api.dashboard=true
+      - --log.level=INFO
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    networks:
+      - zephyr-network
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # Dashboard
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${BASE_DOMAIN}`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls.certresolver=le"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=auth"
+      # Basic auth for dashboard (generate with: htpasswd -nb admin password)
+      - "traefik.http.middlewares.auth.basicauth.users=admin:$$apr1$$h0xzS8r/$$example"
+
+  # Deployer API - Dynamic container deployment service
+  deployer:
+    build:
+      context: ./deployer
+      dockerfile: Dockerfile
+    container_name: deployer-api
+    environment:
+      - BASE_DOMAIN=${BASE_DOMAIN}
+      - CERT_RESOLVER=${CERT_RESOLVER}
+      - DEPLOYER_API_TOKEN=${DEPLOYER_API_TOKEN}
+      - DATABASE_URL=${DATABASE_URL}
+      - NODE_ENV=production
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - zephyr-network
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.deployer.rule=Host(`deploy.${BASE_DOMAIN}`)"
+      - "traefik.http.routers.deployer.entrypoints=websecure"
+      - "traefik.http.routers.deployer.tls.certresolver=le"
+      - "traefik.http.services.deployer.loadbalancer.server.port=4000"
+
+networks:
+  zephyr-network:
+    driver: bridge
+
+
+

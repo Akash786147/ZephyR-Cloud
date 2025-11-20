@@ -1,0 +1,24 @@
+# Environment Configuration for Zephyr Platform
+# Copy this to /opt/zephyr/.env and fill in your values
+
+# Email for Let's Encrypt SSL certificates
+ACME_EMAIL=your-email@example.com
+
+# Neon PostgreSQL Database URL
+DATABASE_URL=postgres://USER:PASSWORD@ep-XXXX.neon.tech/neondb?sslmode=require
+
+# Base domain for dynamic deployments
+BASE_DOMAIN=example.com
+
+# Certificate resolver name (matches Traefik config)
+CERT_RESOLVER=le
+
+# Deployer API authentication token (generate a strong random token)
+DEPLOYER_API_TOKEN=your-secure-random-token-here
+
+# Optional: Cloudflare API credentials for dynamic DNS
+# CLOUDFLARE_API_TOKEN=your-cloudflare-api-token
+# CLOUDFLARE_ZONE_ID=your-zone-id
+
+
+
