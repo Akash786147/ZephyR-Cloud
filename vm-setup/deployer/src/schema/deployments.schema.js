@@ -6,17 +6,17 @@ export const deployments = pgTable("deployments", {
   userId: integer("user_id").references(() => users.id).notNull(),
   subdomain: varchar("subdomain", { length: 255 }).notNull().unique(),
   containerName: varchar("container_name", { length: 255 }).notNull(),
-  
+
   // Source configuration
   sourceType: varchar("source_type", { length: 50 }).notNull().default("image"), // 'image' or 'git'
   repoUrl: varchar("repo_url", { length: 500 }), // For git deployments
   branch: varchar("branch", { length: 255 }), // For git deployments
   image: varchar("image", { length: 500 }).notNull(), // Final docker image used
-  
+
   // Build & Run scripts
   installCommand: varchar("install_command", { length: 500 }), // e.g., "npm install"
   startCommand: varchar("start_command", { length: 500 }), // e.g., "npm run dev"
-  
+
   host: varchar("host", { length: 255 }).notNull(),
   internalPort: integer("internal_port").notNull(),
   status: varchar("status", { length: 50 }).notNull().default("active"),
@@ -51,4 +51,17 @@ export const containerMetrics = pgTable("container_metrics", {
   networkIn: varchar("network_in", { length: 50 }),
   networkOut: varchar("network_out", { length: 50 }),
   recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Uptime checks table - for monitoring website uptime
+ */
+export const uptimeChecks = pgTable("uptime_checks", {
+  id: serial("id").primaryKey(),
+  deploymentId: integer("deployment_id").references(() => deployments.id, { onDelete: "cascade" }).notNull(),
+  status: varchar("status", { length: 20 }).notNull(), // 'up', 'down', 'error'
+  statusCode: integer("status_code"), // HTTP status code
+  responseTime: integer("response_time"), // Response time in milliseconds
+  errorMessage: varchar("error_message", { length: 500 }),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
 });
